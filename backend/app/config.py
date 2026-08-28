@@ -163,6 +163,12 @@ class Settings(BaseSettings):
     # ---- CORS ----
     # Comma-separated list of allowed origins.
     CORS_ORIGINS: str = "http://localhost:3000,http://127.0.0.1:3000"
+    # Vercel gives every AgriSense frontend deployment an immutable URL before
+    # assigning its stable production alias. Keep previews usable without
+    # opening credentialed CORS to unrelated Vercel projects or teams.
+    CORS_ORIGIN_REGEX: str = (
+        r"^https://agrisense(?:-[a-z0-9-]+)?-sefayets-projects\.vercel\.app$"
+    )
 
     @property
     def cors_origins_list(self) -> list[str]:
