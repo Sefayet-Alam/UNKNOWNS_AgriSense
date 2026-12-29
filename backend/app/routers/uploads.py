@@ -136,9 +136,13 @@ async def upload(
         )
     except StorageError as exc:
         log.error("upload storage failed: %s", exc)
-        raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE, "upload storage unavailable"
-        ) from exc
+        if kind != "audio":
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE, "upload storage unavailable"
+            ) from exc
+        # Only the transcript is used downstream, so a voice note still works
+        # without a stored recording; its /content endpoint returns 404.
+        location = ""
 
     return await _persist_attachment(
         user=user,

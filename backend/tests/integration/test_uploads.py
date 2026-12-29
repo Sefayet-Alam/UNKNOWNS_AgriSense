@@ -217,3 +217,29 @@ async def test_upload_requires_auth(client):
         files={"file": ("leaf.png", _png_bytes(), "image/png")},
     )
     assert resp.status_code == 401
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "name,mime,expected", [("n.webm", "audio/webm", 201), ("l.png", "image/png", 503)]
+)
+async def test_read_only_filesystem_keeps_voice_notes_working(
+    auth_client, monkeypatch, tmp_path, name, mime, expected
+):
+    """Vercel without a Blob store: transcribe audio, refuse images cleanly."""
+    blocker = tmp_path / "not-a-directory"
+    blocker.write_bytes(b"")
+    monkeypatch.setattr(uploads_router.settings, "UPLOAD_DIR", str(blocker))
+    monkeypatch.setattr(uploads_router.settings, "BLOB_READ_WRITE_TOKEN", "")
+
+    async def fake_transcribe(data, mime, **kwargs):
+        return {"transcript": "hello"}
+
+    monkeypatch.setattr(uploads_router, "transcribe_audio", fake_transcribe)
+    resp = await auth_client.post("/api/uploads", files={"file": (name, b"x", mime)})
+    assert resp.status_code == expected
+    if expected == 201:
+        body = resp.json()
+        assert body["transcript"] == "hello"
+        content = await auth_client.get(f"/api/uploads/{body['id']}/content")
+        assert content.status_code == 404

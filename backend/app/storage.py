@@ -122,9 +122,13 @@ async def store_bytes(
         return await _blob_put(pathname, data, mime_type, client=client)
 
     user_dir = Path(settings.UPLOAD_DIR) / str(user_id)
-    user_dir.mkdir(parents=True, exist_ok=True)
     destination = user_dir / filename
-    destination.write_bytes(data)
+    try:
+        user_dir.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(data)
+    except OSError as exc:
+        # e.g. Vercel's read-only filesystem when no Blob store is connected.
+        raise StorageError(f"local upload storage unavailable: {exc}") from exc
     return str(destination)
 
 

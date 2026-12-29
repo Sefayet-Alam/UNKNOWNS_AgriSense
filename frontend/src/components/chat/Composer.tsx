@@ -123,9 +123,10 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
       };
       recorder.onstop = async () => {
         stream.getTracks().forEach((t) => t.stop());
-        const blob = new Blob(chunksRef.current, { type: "audio/webm" });
+        // Safari records audio/mp4, Chrome/Firefox audio/webm or audio/ogg.
         // Clean mime (no codecs suffix) so the transcriber accepts it.
-        const file = new File([blob], "voice-note.webm", { type: "audio/webm" });
+        const type = (recorder.mimeType || "audio/webm").split(";")[0];
+        const file = new File(chunksRef.current, "voice-note", { type });
         await uploadAudio(file);
       };
       recorder.start();

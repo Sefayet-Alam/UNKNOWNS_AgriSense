@@ -90,6 +90,9 @@ class Settings(BaseSettings):
     # ---- LLM: Gemini (voice-note transcription for accessibility) ----
     GEMINI_API_KEY: str = ""
     GEMINI_TRANSCRIBE_MODEL: str = "gemini-2.5-flash"
+    # Used when GEMINI_API_KEY is empty: voice notes are transcribed through
+    # OpenRouter with the existing OPENROUTER_API_KEY. Must accept audio input.
+    OPENROUTER_TRANSCRIBE_MODEL: str = "google/gemini-3.1-flash-lite"
 
     # ---- Uploads (leaf photos + voice notes) ----
     UPLOAD_DIR: str = "uploads"

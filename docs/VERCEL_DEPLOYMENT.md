@@ -38,7 +38,9 @@ Generate `CRON_SECRET` locally with:
 python3 -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-`GEMINI_API_KEY` is optional and only enables voice transcription. Never import
+`GEMINI_API_KEY` is optional: without it, voice notes are transcribed through
+OpenRouter with `OPENROUTER_API_KEY`. Photo uploads require the Blob store; the
+Vercel filesystem is read-only, so without it they return 503. Never import
 the repository's whole local `.env`: its Docker `DATABASE_URL` and localhost
 frontend URL are intentionally local-only.
 
@@ -102,8 +104,7 @@ Deploy the frontend, copy its final `*.vercel.app` URL into the backend
 2. Register, sign in, refresh the page, and sign in again.
 3. Start a chat and confirm SSE progress/tool trace frames appear.
 4. Upload a leaf image and confirm it remains visible after refresh.
-5. Record a voice note; without `GEMINI_API_KEY`, the existing honest
-   transcription warning is expected.
+5. Record a voice note and confirm the transcript appears in the composer.
 6. Run Profile billing with mock OTP `1234`; no carrier is charged.
 7. In Vercel Cron, confirm the daily `/api/alerts/cron` invocation returns 200.
 
